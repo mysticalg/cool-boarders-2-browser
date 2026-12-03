@@ -11,3 +11,5 @@ Original sound effects are enabled at 65% by default, with separate music/effect
 Rebuild bundled assets with `python tools/extract-runtime-assets.py path/to/disc.bin` (ffmpeg is required for music). Source disc images and executable binaries remain outside this repository.
 
 Run `python -m http.server 8000` in this folder, then open http://localhost:8000. No build step is required. See RESEARCH.md for the binary evidence and remaining work.
+
+Donate with crypto — Solana (SOL): `G7UcLGoFL8fMuJk1D2eHBCtX8sLYedLZygg4kmK9Kwuw`
