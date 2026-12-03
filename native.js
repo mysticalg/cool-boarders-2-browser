@@ -1,3 +1,6 @@
+import { OriginalEffects, musicSettings, storeMusic } from "./audio.js";
+import { coursePath } from "./course-route.js";
+import { ratan2 } from "./fixed-math.js";
 import { decodePmd, decodeAnimation, posedVertex } from "./rider.js";
 import { makeAtlas } from "./texture.js";
 import { u32 } from "./disc.js";
@@ -20,7 +23,9 @@ let phase = "loading",
   spinAngle = 0;
 const music = new Audio("assets/music.mp3");
 music.loop = true;
-music.volume = 0.35;
+music.volume = musicSettings.volume;
+music.muted = musicSettings.muted;
+const effects = new OriginalEffects();
 let track = [],
   route = [],
   meshCount = 0,
@@ -211,6 +216,7 @@ function buildCourse(data, fbd) {
   track = [];
   route = [];
   terrain = [];
+  const neighbors = [];
   for (let i = 0; i < count; i++) {
     const p = cj + 8 + i * 56,
       center = [
@@ -219,39 +225,47 @@ function buildCourse(data, fbd) {
         -view.getInt32(p + 8, true) / 1000,
       ];
     route.push(center);
+    neighbors.push([view.getInt16(p + 12, true), view.getInt16(p + 14, true)]);
     // Main route references are 1..220 in AS1; 1-based interpretation remains a hypothesis.
-    const id = view.getInt32(p + 32, true) - 1,
-      o = objects[id];
-    if (!o) throw Error("Course object reference outside model");
-    for (let ti = 0; ti < o.triangles.length; ti++) {
-      const tri = o.triangles[ti],
-        material = o.materials[ti],
-        slot = atlas.slots.get(`${material.clut}:${material.page}`);
-      const pts = tri.map((id) =>
-          o.vertices[id].map(
-            (v, k) => center[k] + (v / 1000) * (k === 0 ? 1 : -1),
+    for (const layer of [32, 36]) {
+      const reference = view.getInt32(p + layer, true);
+      if (!reference) continue;
+      const id = reference - 1,
+        o = objects[id];
+      if (!o) throw Error("Course object reference outside model");
+      for (let ti = 0; ti < o.triangles.length; ti++) {
+        const tri = o.triangles[ti],
+          material = o.materials[ti],
+          slot = atlas.slots.get(`${material.clut}:${material.page}`);
+        const pts = tri.map((id) =>
+            o.vertices[id].map(
+              (v, k) => center[k] + (v / 1000) * (k === 0 ? 1 : -1),
+            ),
           ),
-        ),
-        n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))),
-        shade = 0.58 + 0.42 * Math.abs(n[1]);
-      terrain.push({
-        p: pts,
-        minX: Math.min(...pts.map((v) => v[0])),
-        maxX: Math.max(...pts.map((v) => v[0])),
-        minZ: Math.min(...pts.map((v) => v[2])),
-        maxZ: Math.max(...pts.map((v) => v[2])),
-      });
-      for (let k = 0; k < 3; k++)
-        track.push(
-          ...pts[k],
-          shade,
-          shade,
-          shade,
-          (slot[0] + material.uv[k][0] + 0.5) / atlas.size,
-          (slot[1] + material.uv[k][1] + 0.5) / atlas.size,
-        );
+          n = norm(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))),
+          shade = 0.58 + 0.42 * Math.abs(n[1]);
+        if (layer === 32 || layer === 36)
+          terrain.push({
+            p: pts,
+            minX: Math.min(...pts.map((v) => v[0])),
+            maxX: Math.max(...pts.map((v) => v[0])),
+            minZ: Math.min(...pts.map((v) => v[2])),
+            maxZ: Math.max(...pts.map((v) => v[2])),
+          });
+        for (let k = 0; k < 3; k++)
+          track.push(
+            ...pts[k],
+            shade,
+            shade,
+            shade,
+            (slot[0] + material.uv[k][0] + 0.5) / atlas.size,
+            (slot[1] + material.uv[k][1] + 0.5) / atlas.size,
+          );
+      }
     }
   }
+  const path = coursePath(route, neighbors);
+  route = path.map((i) => route[i]);
   meshCount = track.length / 8;
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(track), gl.STATIC_DRAW);
@@ -259,6 +273,7 @@ function buildCourse(data, fbd) {
   return {
     objects: objects.length,
     segments: count,
+    routeNodes: route.length,
     triangles: terrain.length,
     textureMaterials: atlas.count,
   };
@@ -273,6 +288,7 @@ function update(dt, input) {
   previousReset = input.reset;
   if (paused) {
     music.pause();
+    effects.stop();
     return;
   }
   if (phase === "countdown") {
@@ -302,6 +318,7 @@ function update(dt, input) {
   )
     player.segment++;
   if (input.jump && !previousJump && player.grounded) {
+    effects.play("jump");
     player.vy = 6;
     player.grounded = false;
   }
@@ -316,14 +333,20 @@ function update(dt, input) {
   player.vy -= 9.8 * dt;
   player.y += player.vy * dt;
   const h = heightAt(player.x, player.z);
-  if (Number.isFinite(h) && player.y <= h + 0.6 && player.vy <= 0) {
+  if (
+    Number.isFinite(h) &&
+    player.vy <= 0 &&
+    (player.y <= h + 0.6 || (wasGrounded && player.y - h < 1.2))
+  ) {
     player.y = h + 0.6;
     player.vy = 0;
     player.grounded = true;
+    if (!wasGrounded) effects.play("land");
     if (!wasGrounded && (Math.abs(airSpin) > 0.5 || airGrab)) {
       const halfTurns = Math.floor(Math.abs(airSpin) / Math.PI + 0.2);
       const earned = halfTurns * 180 + (airGrab ? 100 : 0);
       score += earned;
+      effects.play("trick");
       lastLanding = `${halfTurns ? halfTurns * 180 + "- " : ""}${airGrab ? "grab " : ""}+${earned}`;
       airSpin = 0;
       airGrab = false;
@@ -331,7 +354,9 @@ function update(dt, input) {
     }
   } else player.grounded = false;
   if (player.y < route[player.segment][1] - 20) {
+    effects.play("crash");
     const c = route[Math.max(0, player.segment - 1)];
+    player.segment = Math.max(0, player.segment - 1);
     player.x = c[0];
     player.z = c[2];
     player.y = c[1] + 2;
@@ -345,6 +370,7 @@ function update(dt, input) {
     Math.hypot(player.x - next[0], player.z - next[2]) < 2
   ) {
     phase = "finished";
+    effects.play("finish");
     player.speed = 0;
     music.pause();
   }
@@ -377,9 +403,10 @@ function draw() {
   drawRider(dir);
 }
 let lastHud = 0;
+let physicsAccumulator = 0;
 function frame(time) {
   requestAnimationFrame(frame);
-  const dt = Math.min((time - last) / 1000, 0.04);
+  const dt = Math.min((time - last) / 1000, 0.25);
   last = time;
   if (!ready) return;
   const input = inputs();
@@ -391,7 +418,11 @@ function frame(time) {
     draw();
     return;
   }
-  update(dt, input);
+  physicsAccumulator += dt;
+  while (physicsAccumulator >= 1 / 60) {
+    update(1 / 60, input);
+    physicsAccumulator -= 1 / 60;
+  }
   actions.clear();
   draw();
   if (time - lastHud > 200) {
@@ -422,7 +453,10 @@ function attributes() {
 }
 function drawRider(dir) {
   const data = [],
-    angle = Math.atan2(dir[0], dir[2]) + spinAngle,
+    angle =
+      (ratan2(Math.round(dir[0] * 4096), Math.round(dir[2] * 4096)) * Math.PI) /
+        2048 +
+      spinAngle,
     c = Math.cos(angle),
     sn = Math.sin(angle);
   for (let o = 0; o < rider.length; o++) {
@@ -468,18 +502,20 @@ async function loadGame() {
   try {
     if (!gl) throw Error("WebGL unavailable");
     $("hud").textContent = "Loading AS1 terrain, rider and original textures-";
-    const [course, fbd, pmd, riderFbd, tod] = await Promise.all(
+    const [course, fbd, pmd, riderFbd, tod, boardFbd] = await Promise.all(
       [
         "as1.dat",
         "as1.fbd",
         "rider.pmd",
         "rider.fbd",
         "rider-animation.dat",
+        "board.fbd",
       ].map(asset),
     );
+    await effects.load();
     rider = decodePmd(pmd);
     animation = decodeAnimation(tod);
-    const stats = buildCourse(course, [fbd, riderFbd]);
+    const stats = buildCourse(course, [fbd, riderFbd, boardFbd]);
     Object.assign(stats, {
       riderObjects: rider.length,
       riderTriangles: rider.reduce((n, o) => n + o.triangles.length, 0),
@@ -487,6 +523,43 @@ async function loadGame() {
     });
     window.nativeStats = stats;
     window.nativePlayer = player;
+    window.nativeDebug = {
+      get phase() {
+        return phase;
+      },
+      get raceTime() {
+        return raceTime;
+      },
+      get score() {
+        return score;
+      },
+      get audio() {
+        return {
+          time: music.currentTime,
+          duration: music.duration,
+          paused: music.paused,
+          ready: music.readyState,
+          error: music.error?.code || 0,
+          effects: effects.status,
+        };
+      },
+      get route() {
+        return route;
+      },
+      heightAt,
+      step(dt, overrides = {}) {
+        update(dt, {
+          steer: 0,
+          brake: false,
+          jump: false,
+          start: false,
+          reset: false,
+          spin: 0,
+          grab: false,
+          ...overrides,
+        });
+      },
+    };
     ready = true;
     phase = "ready";
     $("start").disabled = false;
@@ -497,6 +570,10 @@ async function loadGame() {
   }
 }
 $("start").onclick = () => {
+  effects
+    .unlock()
+    .then(() => effects.play("start"))
+    .catch(console.error);
   reset();
   $("setup").hidden = true;
   canvas.focus();
@@ -504,8 +581,24 @@ $("start").onclick = () => {
 };
 $("sound").onclick = () => {
   music.muted = !music.muted;
-  $("sound").textContent = music.muted ? "Sound off" : "Sound on";
+  $("sound").textContent = music.muted ? "Music off" : "Music on";
+  storeMusic(music);
   if (!music.muted && phase === "riding" && !paused)
     music.play().catch(() => {});
 };
 loadGame();
+
+$("effects").textContent = effects.enabled ? "Effects on" : "Effects off";
+$("effects").onclick = () => {
+  $("effects").textContent = effects.toggle() ? "Effects on" : "Effects off";
+  if (effects.enabled) effects.unlock().catch(console.error);
+};
+$("effectsVolume").value = effects.volume * 100;
+$("effectsVolume").oninput = (e) =>
+  effects.setVolume(Number(e.target.value) / 100);
+$("musicVolume").value = music.volume * 100;
+$("musicVolume").oninput = (e) => {
+  music.volume = Number(e.target.value) / 100;
+  storeMusic(music);
+};
+$("sound").textContent = music.muted ? "Music off" : "Music on";

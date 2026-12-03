@@ -6,4 +6,8 @@ Current playtest: original terrain/rider rendering, native steering, jumping, sp
 
 Pad: stick/D-pad steer, A jump, X grab, LB/RB spin, Start pause, Back reset. Keyboard: arrows/A/D, Space, X, Q/E, Enter, R. Software checks cover keyboard and simulated pad inputs; physical hardware is unverified.
 
+Original sound effects are enabled at 65% by default, with separate music/effects mute and volume controls. The first Ride/Start interaction unlocks browser audio. An explicit saved mute is respected. The six effect samples are decoded from the original AS1 bank; their action assignments are provisional. No synthesized substitute effects are included.
+
+Rebuild bundled assets with `python tools/extract-runtime-assets.py path/to/disc.bin` (ffmpeg is required for music). Source disc images and executable binaries remain outside this repository.
+
 Run `python -m http.server 8000` in this folder, then open http://localhost:8000. No build step is required. See RESEARCH.md for the binary evidence and remaining work.

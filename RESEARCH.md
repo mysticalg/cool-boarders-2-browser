@@ -32,6 +32,26 @@ Headless Edge Chromium loaded the supplied original disc and rendered/moved thro
 
 Next: finish course placement/side scenery, recover rider meshes/animation and executable movement state, validate collision and jump/trick timing against original-game traces, then add original race/UI/audio systems. Current route guidance, speed cap, gravity, jump impulse and respawn thresholds are prototype choices and must not be described as reverse-engineered original behavior.
 
+## Route, rider material and original math corrections
+
+AS1 record links at +12/+14 are unordered across branches; incoming edges are needed to join the graph. Sequential placement traversal incorrectly jumped from record 128 to record 129, an unrelated course position. The current native route uses the recovered links as an undirected graph and chooses a shortest start-to-terminal path: 160 nodes, ending at original placement 219. The path traverses 0–128 then 189–219. This is a deterministic development route, not a reconstruction of the original dynamic branch-selection code. A controlled native steering run reached the actual terminal vicinity after 48.22 simulated seconds without respawn. This is a software traversal test and not an original-game time/parity result.
+
+Additional ground references at placement +36 and unlit textured TMD primitive support restore missing terrain: native collision mesh now has 5,104 triangles. Side-scenery placement is still unresolved and is omitted to avoid incorrect giant geometry at the start. Ground contact now follows small downhill surface changes; larger drops become airborne. Contact snapping remains a prototype rule.
+
+One original 8-bit board design from BOARD.DAT was converted to an FBD upload and relocated to the PMD board material's palette/page slots. The asset is board.fbd; original default-board selection is unverified.
+
+fixed-math.js reconstructs executable function 0x80025560 (integer atan2) and its 1,025-entry table at 0x8004cc6c. The table is read from the PS-X EXE's loaded data and expressed as editable JavaScript numbers. Angle units are 4096 per turn. Axis/quadrant cases pass; a 143-by-91 input grid differs from floating atan2 by less than one angle unit. Rider heading now uses this recovered routine. This does not establish original speed, gravity, steering response or jump constants. The minimum signed 32-bit integer input is explicitly unsupported.
+
+Native tests verified a jump, held spin/grab and a scored landing (460 provisional points), keyboard pause, simulated-pad resume and disconnect pause. A fresh browser loads all bundled geometry/animation/material assets with no picker and no HTTP or page errors. The original music decoded with 236.77-second duration and no media error. Physical controller behavior and audible output remain unverified. The rendering is a development camera/clip choice, not an original-frame fidelity claim.
+
+## Default original sound effects
+
+The executable's bank descriptor table at 0x800478d0, entry 59, identifies the AS1 SFX offset table. Its 34 sample boundaries match SOUND/CS/SEAS1.VB's 253,952-byte size. Six samples are converted from original SPU ADPCM to mono PCM WAV. The one-shot playback helper at 0x80015b70 writes pitch 0x5ce; with the SPU rate convention (0x1000 = 44,100 Hz), this is approximately 16,000 Hz. Decoder coefficients and nibble order follow the [SPU format reference](https://psx-spx.consoledev.net/soundprocessingunitspu/). Native playback uses Web Audio; no SPU or PS1 runtime is executed.
+
+Effects default to enabled at 0.65 gain and music defaults to 0.35 volume. AudioContext resume is invoked in the initial Ride click handler, and the original buffers are decoded before triggering the start effect. Explicit mute/volume choices persist separately for effects and music. Native start, jump, contact, trick, crash and finish events have provisional sample assignments; original game event-to-sample mapping, ADSR and reverb are not reproduced yet.
+
+Software checks observed six decoded buffers, a running AudioContext, four original-effect BufferSource starts through the jump/landing/trick test, and the expected Float32 gain value near 0.65. This verifies software audio startup, not physical speaker output. tools/extract-runtime-assets.py rebuilds assets and their SHA-256 provenance manifest from the supplied US raw disc.
+
 Reproduce local binary inventory with `python tools/analyze_disc.py "path/to/disc.bin" --out analysis`. That output remains local and is ignored by Git. Serve this directory with `python -m http.server 8000` to run the native build. No BIOS is needed: no emulator is included.
 
 

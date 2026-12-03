@@ -1,0 +1,75 @@
+{
+  "as1.dat": {
+    "source": "DATA/CRS/CRS_AS1.DAT",
+    "bytes": 452972,
+    "sha256": "9e300bf1dccd50dee8fbaee52040f41d992dd588798969c09e3bdf7c7be1285b"
+  },
+  "as1.fbd": {
+    "source": "DATA/CRSFBD/AS1.FBD",
+    "bytes": 524308,
+    "sha256": "d975699c0c950bff20fb6f80595e0477e5310426a40e5fc33d2cce634d8eef88"
+  },
+  "rider.pmd": {
+    "source": "DATA/CHR/FR/1P/FRM1.PMD",
+    "bytes": 37624,
+    "sha256": "b92bbac575b01064857a877001c6a9be60cad6a5359a45d666b119ee1dfa4027"
+  },
+  "rider.fbd": {
+    "source": "DATA/CHR/FR/FBD/FRM1_00.FBD",
+    "bytes": 17428,
+    "sha256": "5ef5c2fd46693b78a3efc8582a8107d3c389cf0edfe6e558b0c81486827363ef"
+  },
+  "rider-animation.dat": {
+    "source": "DATA/CHR/TOD_MAN0.DAT",
+    "bytes": 376620,
+    "sha256": "80356bf4255db5e1d3a27fe9c8a7c92d61ee410e75e239b7cf37d59d7e4faea8"
+  },
+  "board.fbd": {
+    "source": "DATA/CHR/BOARD.DAT TIM at byte 6508",
+    "conversion": "FBD container; palette relocated to 768,495 and image to 512,0",
+    "bytes": 8724,
+    "sha256": "d09f48ef3d6a95af4f019eafb67ce3a270ca44d62bc063cde6ffd700a4d075b4"
+  },
+  "effect-0.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 0",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 10292,
+    "sha256": "cfd191cb037ed6b32ecc9cc866381d21eca8b1056c7c79e8d7be29aae9c74ab0"
+  },
+  "effect-1.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 1",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 16340,
+    "sha256": "389b09b8177662c8cb50190dec20aafe6d752a05d30d9f0c2d722d6d228153c0"
+  },
+  "effect-2.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 2",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 15444,
+    "sha256": "bb110cc01680bc993c1bc897bd824701897ffcc265580bd319db105d26956a10"
+  },
+  "effect-3.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 3",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 19196,
+    "sha256": "6418e92597c0ee063f865637e608db4bcc81e91820beece59d12f54ad8669cab"
+  },
+  "effect-4.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 4",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 57780,
+    "sha256": "78bf058ca24cac0b4ff399276e3285cddf41d0fada213846a9f73c5da953d7c5"
+  },
+  "effect-5.wav": {
+    "source": "SOUND/CS/SEAS1.VB sample 5",
+    "conversion": "SPU ADPCM to mono 16kHz PCM WAV",
+    "bytes": 51340,
+    "sha256": "410298d6a0a2848f0b4e7e19892f716251e7e629d864b282508c3d693c555a09"
+  },
+  "music.mp3": {
+    "source": "CUE audio track 02, sectors 65949..83706",
+    "conversion": "44.1kHz stereo PCM to 128kbps MP3",
+    "bytes": 3789262,
+    "sha256": "f661d6dae9af02b4154aee0960d31ca30d4d18240c8fe8b15ddeb99f44d8eede"
+  }
+}

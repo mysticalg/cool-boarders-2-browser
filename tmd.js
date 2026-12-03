@@ -31,10 +31,18 @@ export function decodeTmd(data, header = 28) {
         n = mode & 8 ? 4 : 3,
         end = p + 4 + words * 4;
       if (end > data.length) throw Error("Primitive outside file");
-      // Lit Gouraud textured packets end with normal/vertex pairs.
-      if ((mode & 0xf4) === 0x34 && !(flag & 1)) {
-        const start = end - n * 4,
-          ids = Array.from({ length: n }, (_, k) => h(start + k * 4 + 2));
+      if ((mode & 0xe0) === 0x20 && mode & 4) {
+        const unlit = !!(flag & 1),
+          gouraud = !!(mode & 16);
+        const indexBytes = unlit
+          ? Math.ceil(n / 2) * 4
+          : gouraud
+            ? n * 4
+            : Math.ceil((n + 1) / 2) * 4;
+        const start = end - indexBytes;
+        const ids = Array.from({ length: n }, (_, k) =>
+          h(start + (unlit ? k * 2 : gouraud ? k * 4 + 2 : k * 2 + 2)),
+        );
         if (ids.some((x) => x >= nv))
           throw Error("Primitive vertex index outside object");
         const uv = Array.from({ length: n }, (_, k) => [

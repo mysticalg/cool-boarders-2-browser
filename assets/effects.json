@@ -1,0 +1,56 @@
+[
+  {
+    "id": 0,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 0,
+    "end": 2944,
+    "rate": 16000,
+    "samples": 5124,
+    "peak": 31100
+  },
+  {
+    "id": 1,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 2944,
+    "end": 7616,
+    "rate": 16000,
+    "samples": 8148,
+    "peak": 19518
+  },
+  {
+    "id": 2,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 7616,
+    "end": 12032,
+    "rate": 16000,
+    "samples": 7700,
+    "peak": 30920
+  },
+  {
+    "id": 3,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 12032,
+    "end": 17520,
+    "rate": 16000,
+    "samples": 9576,
+    "peak": 32042
+  },
+  {
+    "id": 4,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 17520,
+    "end": 34016,
+    "rate": 16000,
+    "samples": 28868,
+    "peak": 31481
+  },
+  {
+    "id": 5,
+    "source": "SOUND/CS/SEAS1.VB",
+    "start": 34016,
+    "end": 48672,
+    "rate": 16000,
+    "samples": 25648,
+    "peak": 25121
+  }
+]
