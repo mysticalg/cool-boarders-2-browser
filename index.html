@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cool Boarders 2 · Research build</title>
+<style>body{margin:0;background:#111820;color:#edf4fa;font:16px system-ui}main{max-width:1120px;margin:auto;padding:32px}h1{font-size:32px}p{max-width:760px;line-height:1.6;color:#bed0df}input,select,button{font:inherit;padding:10px;background:#223344;color:white;border:1px solid #60778b}section{display:flex;gap:24px;flex-wrap:wrap;margin-top:24px}canvas{width:min(100%,512px);height:auto;image-rendering:pixelated;background:#000}pre{white-space:pre-wrap;overflow-wrap:anywhere}label{display:block;margin:16px 0}a{color:#8edfff}</style>
+<main><h1>Cool Boarders 2</h1><p>Disc research build · US / SCUS-94358. Gameplay is not implemented yet. Inspect your local raw disc image and preview original FBD pixel data through WebGL. Your selected file stays in this browser.</p>
+<label>Local .bin or .img disc image <input id="disc" type="file" accept=".bin,.img"></label><div id="status" role="status">Choose the raw 2352-byte-sector disc image to begin.</div>
+<label>Disc file <select id="files" disabled><option>Load a disc first</option></select></label>
+<section><canvas id="view" width="512" height="512" aria-label="FBD direct color texture preview"></canvas><pre id="detail">Preview interprets FBD as direct 15-bit color.
+Indexed textures require palette reconstruction.
+This is an asset inspection tool, not a game.</pre></section>
+<p><a href="RESEARCH.md">Research findings and next milestones</a> · <a href="https://github.com/mysticalg/cool-boarders-2-browser">Source repository</a></p></main>
+<script type="module" src="app.js"></script></html>
