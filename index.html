@@ -4,7 +4,7 @@
 <main><h1>Cool Boarders 2</h1><p>Disc research build · US / SCUS-94358. Gameplay is not implemented yet. Inspect your local raw disc image and preview original FBD pixel data through WebGL. Your selected file stays in this browser.</p>
 <label>Local .bin or .img disc image <input id="disc" type="file" accept=".bin,.img"></label><div id="status" role="status">Choose the raw 2352-byte-sector disc image to begin.</div>
 <label>Disc file <select id="files" disabled><option>Load a disc first</option></select></label>
-<section><canvas id="view" width="512" height="512" aria-label="FBD direct color texture preview"></canvas><pre id="detail">Preview interprets FBD as direct 15-bit color.
+<label>Course object <input id="object" type="range" min="0" max="0" value="0"> <button id="rotate">Rotate geometry</button></label><div id="geometry" role="status">Select DATA/CRS/CRS_AS1.DAT to inspect original course geometry.</div><section><canvas id="view" width="512" height="512" aria-label="FBD direct color texture preview"></canvas><pre id="detail">Preview interprets FBD as direct 15-bit color.
 Indexed textures require palette reconstruction.
 This is an asset inspection tool, not a game.</pre></section>
 <p><a href="RESEARCH.md">Research findings and next milestones</a> · <a href="https://github.com/mysticalg/cool-boarders-2-browser">Source repository</a></p></main>
