@@ -1,43 +1,35 @@
-# Cool Boarders 2 US: initial findings
+# Native implementation notes
 
-Status: local-disc indexing, experimental FBD display and original course-object geometry display verified in headless Edge Chromium/WebGL. Original gameplay has not been reconstructed. No claim of a playable port.
+Target: an editable native JavaScript/WebGL port of Cool Boarders 2 US, SCUS-94358. Emulation and asset-inspection interfaces are not the deliverable.
 
-## Disc and boot
+## Current native slice
 
-The supplied CUE describes one MODE2/2352 track and 20 CD audio tracks. The raw image is 725,048,688 bytes. ISO9660 volume label: COOLBOARDERS2. The directory inventory contains 345 files. CDDA directory entries point into audio tracks and must not be treated as normal Mode 2 files. STR movie payloads may use Mode 2 Form 2 sectors; the current reader is for 2048-byte logical data only.
+The browser reads the user-selected original raw disc locally, loads CRS_AS1.DAT and AS1.FBD and renders original terrain with original indexed textures. It assembles 220 main route objects using recovered placement records (3,724 decoded triangles). The prototype provides steering, jumping, gravity, vertical terrain intersection, pause/reset and keyboard/Gamepad API input. These movement/camera parameters are new code and have not been matched to the original executable. This is an incomplete development playtest, not a faithful finished port.
 
-SYSTEM.CNF boots SCUS_943.58. The executable has a PS-X EXE header, entry PC 0x800120fc, load address 0x80010000 and load size 0x40800. Its file size is 266,240 bytes. The configured stack is 0x801FFF00.
+## Verified data structures
 
-INIT.BIN, FREE.BIN, VS.BIN, HP.BIN, TM.BIN, SBC1.BIN and other root BIN files are candidate mode overlays; their load locations and code/data split remain unverified.
+- Raw source: 725,048,688 bytes, 2352-byte sectors. CUE: one MODE2 data track plus 20 audio tracks. ISO volume COOLBOARDERS2, 345 file entries. Audio tracks and Form 2 movie data require separate handling.
+- Boot: SCUS_943.58, PS-X EXE, PC 0x800120fc, load address 0x80010000, payload 0x40800 bytes. Root mode BIN files remain candidate overlays pending tracing.
+- AS1 course: 452,972 bytes, custom header followed by TMD at byte 28. TMD magic 0x41, 703 objects, object table at 40. Offsets are relative to that table. Supported lit Gouraud textured polygons decode to 7,296 triangles across all objects; only main-route objects are currently placed.
+- AS1 placement block: byte 431,716, identifier bytes 43 4a 01 00, 220 records. Records start after an 8-byte block header, with 56-byte stride. First three int32 values are position candidates. Main mesh reference at record+32; subtracting one gives exact matching adjacent vertex seams for the first ten route joins. Mean closest-vertex seam distance over all 219 joins is 769 source units (versus 1,882 with direct indexing), so the full placement interpretation still needs investigation. Other model references and rotation/behavior fields are unresolved.
+- AS1 FBD: 524,308 bytes. Rectangle at bytes 12–19: VRAM x=512,y=0,width=512,height=512. Payload at 20 is 16-bit VRAM words. TMD CLUT and texture-page values locate 4/8/15-bit texture pixels. Current atlas includes 25 CLUT/page combinations; the snow texture renders recognizably. Material fidelity and VRAM initialization require comparison with original frames.
+- FRM1.PMD: standard 0x42 PMD header, 12 objects. Rider packet decoding and animation are not implemented.
 
-## Asset families
+TMD/PMD structures were cross-checked against [Sony File Formats reference](https://psx.arthus.net/sdk/Psy-Q/DOCS/Devrefs/Filefrmt.pdf). Game-specific layout findings come from local binary analysis; route and material interpretation remain provisional.
 
-- DATA/CRS: named course DAT files and a VS subdirectory. CRS_AS1.DAT is 452,972 bytes and starts with ASCII AS1 followed by 0x06. Do not assume this byte is a version until verified.
-- DATA/CRSFBD: course FBD files. AS1.FBD is 524,308 bytes: a 20-byte header plus 524,288 bytes, consistent with a 512 by 512 array of 16-bit words. Starts with FB 01 00. The browser's preview tests a direct BGR555 interpretation; correct palette, packing and material usage remain unresolved.
-- DATA/CHR: player DAT files, PMD rider models, FBD textures and normal/hard NPC files. FRM1.PMD begins with standard PMD magic 0x42 and has 12 objects. The structure matches Sony's PMD header; packet decoding and animation remain unfinished.
-- DATA/DEMO: three 15,348-byte DEM files, useful candidates for deterministic input/reference runs once decoded.
-- SOUND: VB banks; decoding, sample tables and event mapping remain unfinished.
-- MOVIE: STR files. CDDA: BGMA through BGMT audio track references.
+## Editable modules
 
-## Reproduce
+- disc.js: raw sector reader and ISO directory traversal. Reads only local File/Blob data.
+- tmd.js: bounded object/vertex/primitive decoding. Currently handles lit Gouraud textured polygons, not every TMD mode.
+- texture.js: indexed VRAM texture extraction and atlas construction.
+- native.js: course assembly, WebGL rendering, camera, prototype movement, triangle height queries and inputs. Positions are scaled by 1/1000 with Y/Z sign reversal. This is a display convention, not a recovered original gameplay unit.
 
-Run `python tools/analyze_disc.py "path/to/disc.bin" --out analysis` from this directory. It reads the original without modifying it, writes an inventory and extracts only SYSTEM.CNF and the boot executable locally. Those extracted files are excluded from Git. The inventory records unreadable audio-sector headers rather than misidentifying them as corrupt ISO files. It does not validate EDC/ECC or hash the whole disc.
+Gamepad controls use a 0.2 stick dead zone and poll fresh pad state each frame. Disconnect pauses and clears keyboard state; focus loss pauses. Standard pad mapping: stick/D-pad steer, A jump, Start pause, Back reset. Keyboard fallback: arrows/A/D, Space, Enter, R. Physical hardware is not verified.
 
-Serve this folder using `python -m http.server 8000` and open http://localhost:8000. Choose your local BIN/IMG file to index it in the browser. The page uses File/Blob reads and has no upload endpoint. Select a course FBD to inspect its experimental WebGL preview.
+## Validation and remaining work
 
-## Next milestones
+Headless Edge Chromium loaded the supplied original disc and rendered/moved through native original terrain without page errors. This confirms an early native loop, not gameplay parity. The in-app browser was unavailable, so Chromium automation was used. Original-game reference traces, physical controller behavior, full-route collision continuity and long-run performance remain unverified.
 
-### Decoded course model milestone
+Next: finish course placement/side scenery, recover rider meshes/animation and executable movement state, validate collision and jump/trick timing against original-game traces, then add original race/UI/audio systems. Current route guidance, speed cap, gravity, jump impulse and respawn thresholds are prototype choices and must not be described as reverse-engineered original behavior.
 
-CRS_AS1.DAT contains an embedded TMD at byte 28 (magic 0x41, relative offsets, 703 objects). Object table begins at byte 40; vertex, normal and primitive offsets are relative to that table. All 703 objects decode with 7,296 triangles for the currently supported lit Gouraud textured primitive family. The first object has 15 vertices and 16 triangles. The browser selects and rotates individual objects in local coordinates. No assembled-course placement is claimed. The model renderer currently uses a single diagnostic color, ignores normals and has no depth or material reconstruction.
-
-The TMD/PMD interpretation was cross-checked against [Sony's File Formats reference, TMD and PMD sections](https://psx.arthus.net/sdk/Psy-Q/DOCS/Devrefs/Filefrmt.pdf). Local binary checks validated primitive array bounds and vertex indices for the decoded course. The browser check loaded the supplied disc, selected the original course, rotated its first object, then returned to the FBD view without page errors.
-
-Header values at bytes 8–24 point to further blocks when multiplied by four. AS1 has another TMD at byte 449,468, matching the third such value. A block beginning at 431,716 starts with bytes 43 4a 01 00 and a count of 220; its meaning remains unverified. These are leads for placement/collision research, not a decoded collision system.
-
-1. Validate FBD dimensions and palettes against actual game frames; decode one course's geometry and materials, and display that original course in WebGL.
-2. Trace overlay loading and course collision structures from the MIPS executable. Recover coordinate scale, player state and camera transforms.
-3. Capture original-game reference runs and decode DEM inputs to measure movement, jumps, tricks, collisions and timing.
-4. Implement a native JavaScript playable course with original assets loaded from the user's local disc. Compare it against reference runs before claiming faithful gameplay.
-
-Browser emulation could provide a separate reference/play path, but has not been chosen as the implementation. A faithful native port is substantial work; this initial inventory does not establish its full feasibility.
+Reproduce local binary inventory with `python tools/analyze_disc.py "path/to/disc.bin" --out analysis`. That output remains local and is ignored by Git. Serve this directory with `python -m http.server 8000` to run the native build. No BIOS is needed: no emulator is included.
