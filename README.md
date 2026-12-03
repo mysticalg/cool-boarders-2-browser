@@ -1,11 +1,9 @@
-# Cool Boarders 2 browser research
+# Cool Boarders 2 native browser development
 
-Native JavaScript/WebGL reconstruction in progress for the US PS1 release (SCUS-94358). No emulator runtime is used.
+Editable JavaScript/WebGL reconstruction of the US PS1 release. No emulator is used. The hosted build loads bundled original AS1 terrain, textures, rider model/animation and music automatically; no disc picker or BIOS is required.
 
-The current native development slice loads original AS1 course mesh data from a locally selected disc, assembles route segments using recovered placement records and provides steering, gravity, terrain contact, jumping, pause and reset. **Movement parameters and camera are new prototype code, not recovered original behavior.** Placement indexing is provisional. Original snow textures are decoded; texture fidelity, riders, tricks, race logic, audio and faithful physics remain unfinished. This is not a completed or faithful playable port.
+Current playtest: original terrain/rider rendering, native steering, jumping, spin/grab inputs, provisional landing scores, countdown, timer, finish condition, pause/reset and music toggle. The handling, camera, animation selection, scoring and race rules remain prototype implementations, not recovered original behavior. Complete-game fidelity, other courses, opponents, full animation/trick mapping and effects remain unfinished.
 
-Use D-pad or left stick to steer, A to jump, Start to pause and Back to reset. Keyboard: arrows/A/D, Space, Enter and R. Controller software support is implemented; physical hardware has not been verified.
+Pad: stick/D-pad steer, A jump, X grab, LB/RB spin, Start pause, Back reset. Keyboard: arrows/A/D, Space, X, Q/E, Enter, R. Software checks cover keyboard and simulated pad inputs; physical hardware is unverified.
 
-No disc images, BIOS, extracted executable, music or original assets are distributed here. The browser reads a user-selected local image. First-person course view is a temporary development camera.
-
-See [research notes](RESEARCH.md) for verified findings, limitations and the implementation milestones.
+Run `python -m http.server 8000` in this folder, then open http://localhost:8000. No build step is required. See RESEARCH.md for the binary evidence and remaining work.

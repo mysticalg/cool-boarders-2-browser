@@ -33,3 +33,16 @@ Headless Edge Chromium loaded the supplied original disc and rendered/moved thro
 Next: finish course placement/side scenery, recover rider meshes/animation and executable movement state, validate collision and jump/trick timing against original-game traces, then add original race/UI/audio systems. Current route guidance, speed cap, gravity, jump impulse and respawn thresholds are prototype choices and must not be described as reverse-engineered original behavior.
 
 Reproduce local binary inventory with `python tools/analyze_disc.py "path/to/disc.bin" --out analysis`. That output remains local and is ignored by Git. Serve this directory with `python -m http.server 8000` to run the native build. No BIOS is needed: no emulator is included.
+
+
+## Bundled native rider milestone
+
+The public native playtest now bundles only its runtime assets: AS1 course/FBD, the FRM1 rider PMD/FBD, TOD_MAN0 animation container and an MP3 conversion of the disc's first audio track. This follows the user's explicit authorization to publish required extracted assets. Source images, BIOS and PS1 executable binaries are not published. Normal play has no file picker.
+
+PMD independent Gouraud textured packet groups decode to 12 objects and 378 triangles. Group headers 0x12 and 0x13 use two GPU packets per polygon, followed by three/four 8-byte vertices. GPU packet lengths are 40/52 bytes. Texture palettes and image rectangles are uploaded from FBD into a software VRAM layout before atlas extraction.
+
+TOD_MAN0 has a custom TO2 container and word offsets. Its first sequence begins at byte 1820 with a version-2 TOD header, eight frames and a frame-offset table. The first frame is 291 words with 58 packets. Parent and RST packets build the pose hierarchy; visible mesh objects are provisionally mapped to animation object IDs 5 through 16. The browser plays that recovered clip; selecting it for all riding is provisional and does not establish original animation transitions or timing. Transform order and node mapping still need frame comparison.
+
+Countdown, timer, native spin/grab landing scoring and route finish condition are functional development code. They are not claimed to match original rules. Current scoring is a temporary 180 points per half-turn plus 100 for grab; none of those values are recovered original constants.
+
+Executable research is internal: root mode overlays are extracted locally; boot/overlay MIPS disassembly is available under work/. Overlay load-address inference is ongoing. No original handling constants have yet been validated. Fresh browser validation must load the deployed site without any local file selection and verify bundled asset requests.
